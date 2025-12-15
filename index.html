@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Government Scheme Finder</title>
+
+<style>
+    body { font-family: Arial, sans-serif; background: #e8f5e9; margin: 0; padding: 0; }
+
+    .page { display: none; padding: 20px; opacity: 0; transition: opacity 0.6s ease; }
+    .active { display: block; opacity: 1; }
+
+    .container {
+        background: white; max-width: 400px; margin: 40px auto; padding: 25px;
+        border-radius: 12px; box-shadow: 0 0 12px rgba(0,0,0,0.2);
+    }
+
+    h2 { text-align: center; color: #0a7a5c; }
+    label { display: block; margin-top: 12px; font-weight: bold; }
+
+    input, select {
+        width: 100%; padding: 10px; margin-top: 6px;
+        border: 1px solid #aaa; border-radius: 6px;
+    }
+
+    button {
+        width: 100%; margin-top: 18px; padding: 12px;
+        border: none; background: #0a7a5c; color: white;
+        font-size: 16px; border-radius: 6px; cursor: pointer;
+    }
+
+    .scheme-card {
+        background: white; margin: 12px 0; padding: 15px;
+        border-radius: 8px; border-left: 6px solid #0a7a5c;
+        cursor: pointer; box-shadow: 0 0 6px rgba(0,0,0,0.1);
+    }
+
+    .back-btn { margin-top: 20px; background: #555; }
+</style>
+
+<script>
+function showPage(id) {
+    document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+}
+
+function loginUser(event) {
+    event.preventDefault();
+    showPage("schemePage");
+}
+
+function openDetails(name, category, eligibility) {
+    document.getElementById("schemeTitle").innerText = name;
+
+    document.getElementById("schemeDetailsText").innerHTML =
+        "<strong>Category:</strong> " + category + "<br><br>" +
+        "<strong>Eligibility:</strong> " + eligibility + "<br><br>" +
+        "<strong>Benefits:</strong> Financial support, Subsidies, Cash transfer.<br><br>" +
+        "<strong>Required Documents:</strong> Aadhar, Income Certificate, Bank Passbook.<br><br>" +
+        "<strong>How to Apply:</strong> Visit the official government portal.";
+
+    showPage("detailsPage");
+}
+
+function searchSchemes() {
+    let text = document.getElementById("searchInput").value.toLowerCase();
+    let cards = document.querySelectorAll(".scheme-card");
+
+    cards.forEach(card => {
+        let title = card.innerText.toLowerCase();
+        card.style.display = title.includes(text) ? "block" : "none";
+    });
+}
+
+function applyFilters() {
+    let filter = document.getElementById("filterCategory").value;
+    let cards = document.querySelectorAll(".scheme-card");
+
+    cards.forEach(card => {
+        if (filter === "All" || card.dataset.category === filter) {
+            card.style.display = "block";
+        } else {
+            card.style.display = "none";
+        }
+    });
+}
+
+function applyNow() {
+    alert("Redirecting to official government portal...");
+    window.open("https://www.india.gov.in", "_blank");
+}
+
+function checkEligibility() {
+    let age = document.getElementById("age").value;
+    let income = document.getElementById("income").value;
+    let gender = document.getElementById("gender").value;
+
+    let result = "";
+
+    if (income <= 150000) result += "✔ You may be eligible for PM Awas Yojana<br>";
+    if (gender === "Female") result += "✔ Eligible for Women-Centric Schemes<br>";
+    if (age <= 18) result += "✔ Eligible for Scholarship Schemes<br>";
+    if (age >= 60) result += "✔ Eligible for Senior Citizen Schemes<br>";
+
+    if (result === "") result = "❌ No eligible schemes found.";
+
+    document.getElementById("eligibilityResult").innerHTML = result;
+}
+</script>
+</head>
+
+<body>
+
+<!-- LOGIN PAGE -->
+<div class="page active" id="loginPage">
+    <div class="container">
+        <h2>User Login</h2>
+        <form onsubmit="loginUser(event)">
+            <label>Username</label>
+            <input type="text" required>
+
+            <label>Password</label>
+            <input type="password" required>
+
+            <button type="submit">Login</button>
+        </form>
+    </div>
+</div>
+
+<!-- SCHEME LIST PAGE -->
+<div class="page" id="schemePage">
+    <h2 style="text-align:center;">Government Schemes</h2>
+
+    <!-- SEARCH BAR -->
+    <input type="text" id="searchInput" placeholder="Search schemes..." onkeyup="searchSchemes()">
+
+    <!-- FILTER -->
+    <br><br>
+    <select id="filterCategory" onchange="applyFilters()">
+        <option value="All">All Categories</option>
+        <option value="Women">Women</option>
+        <option value="Students">Students</option>
+        <option value="Farmers">Farmers</option>
+        <option value="Senior">Senior Citizens</option>
+    </select>
+
+    <button onclick="showPage('eligibilityPage')">Check Eligibility</button>
+
+    <!-- NEW SCHEME LIST (WELL KNOWN) -->
+    <div class="scheme-card" data-category="Farmers"
+         onclick="openDetails('PM Kisan Samman Nidhi', 'Farmers', 'Small & marginal farmers owning land')">
+        <strong>PM Kisan Samman Nidhi</strong><br>₹6000 yearly income support for farmers.
+    </div>
+
+    <div class="scheme-card" data-category="Women"
+         onclick="openDetails('PM Awas Yojana – Gramin', 'Women / Low-income families', 'Income below ₹3 lakh, no pucca house')">
+        <strong>PM Awas Yojana – Gramin</strong><br>Affordable housing for rural families.
+    </div>
+
+    <div class="scheme-card" data-category="Students"
+         onclick="openDetails('National Scholarship Portal', 'Students', 'Student in recognized institution, family income below limit')">
+        <strong>National Scholarship Portal</strong><br>Scholarships for students.
+    </div>
+
+    <div class="scheme-card" data-category="Women"
+         onclick="openDetails('Sukanya Samriddhi Yojana', 'Girl Child', 'Girl child below 10 years, Indian resident')">
+        <strong>Sukanya Samriddhi Yojana</strong><br>Savings scheme for girl children.
+    </div>
+
+    <div class="scheme-card" data-category="Senior"
+         onclick="openDetails('Ayushman Bharat – PMJAY', 'Senior Citizens / Families', 'Family listed in SECC database')">
+        <strong>Ayushman Bharat – PMJAY</strong><br>₹5 lakh health coverage per family.
+    </div>
+
+    <div class="scheme-card" data-category="Women"
+         onclick="openDetails('Ujjwala Yojana', 'Women', 'BPL families, women above 18 years')">
+        <strong>Ujjwala Yojana</strong><br>Free LPG connection for women.
+    </div>
+</div>
+
+<!-- SCHEME DETAILS PAGE -->
+<div class="page" id="detailsPage">
+    <h2 id="schemeTitle"></h2>
+
+    <p id="schemeDetailsText"></p>
+
+    <button onclick="applyNow()">Apply Now</button>
+    <button class="back-btn" onclick="showPage('schemePage')">← Back</button>
+</div>
+
+<!-- ELIGIBILITY CHECK PAGE -->
+<div class="page" id="eligibilityPage">
+    <h2 style="text-align:center;">Eligibility Calculator</h2>
+
+    <label>Age</label>
+    <input type="number" id="age">
+
+    <label>Annual Income</label>
+    <input type="number" id="income">
+
+    <label>Gender</label>
+    <select id="gender">
+        <option value="Male">Male</option>
+        <option value="Female">Female</option>
+    </select>
+
+    <button onclick="checkEligibility()">Check Eligibility</button>
+
+    <p id="eligibilityResult" style="margin-top:20px;font-size:18px;color:#0a5"></p>
+
+    <button class="back-btn" onclick="showPage('schemePage')">← Back</button>
+</div>
+
+</body>
+</html>
